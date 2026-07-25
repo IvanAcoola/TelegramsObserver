@@ -182,3 +182,4 @@ cython_debug/
 session.session
 /.idea
 botdata.db
+.DS_Store

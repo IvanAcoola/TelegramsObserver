@@ -1,33 +1,32 @@
-import asyncio
-
 import dotenv
-import os
+dotenv.load_dotenv()
 
+import asyncio
+import os
 import telebot
 from apscheduler.schedulers.background import BackgroundScheduler
 from pytz import timezone
 
-from db.models import user
+from logs.reportLog import ReportLog
 from news_parser import generate_report
 from utils import methods
+from globals import logger
 
 from db.database import db
 from db.models.user import User
 
-dotenv.load_dotenv()
-
 bot = telebot.TeleBot(os.getenv("BOT_TOKEN"))
 bot_data = bot.get_me()
 
-print(f'[ ] Bot successfully connected to @{bot_data.username} (id - {bot_data.id})')
+logger.print_log(f'Bot successfully connected to @{bot_data.username} (id - {bot_data.id})')
 
 db.connect()
 
 if not User.table_exists():
-    print(f'[ ] Created table for "User"')
+    logger.print_log('Created table for \"User\"')
     User.create_table()
 
-print(f'[ ] Connected to database {db.database}')
+logger.print_log(f'Connected to database {db.database}')
 
 
 MAX_LENGTH = 4096
@@ -39,16 +38,15 @@ def send_long_message(_bot, _chat_id, _text):
 
 
 def send_daily_report():
-
     report_text = asyncio.run(generate_report())
-
+    ReportLog(_text=report_text).save()
     users = User.select()
-
     for usr in users:
         try:
             send_long_message(bot, usr.user_id, report_text)
+            logger.print_log(f"Sended report to {usr.user_id}")
         except Exception as e:
-            print(f"Cannot send to {usr.user_id}: {e}")
+            logger.print_log(f"Cannot send to {usr.user_id}: {e}")
 
 
 @bot.message_handler(commands=['start'])
@@ -70,22 +68,22 @@ def send_checker(message):
         User.get(User.user_id == message.from_user.id)
         bot.reply_to(message, 'אתה כבר במערכת!')
         return
-    except user.DoesNotExist:
+    except User.DoesNotExist:
         pass
 
     new_user = User.create(user_id=message.from_user.id)
     new_user.save()
-    bot.reply_to(message, 'ברוכים הבאים! כל יום ב7 בערב אתה תקבל תמונת מצב מודיעיני.')
+    bot.reply_to(message, 'ברוכים הבאים! כל יום ב19:00 אתה תקבל תמונת מצב מודיעיני.')
 
 
-print('[ ] Starting polling')
+logger.print_log('Starting polling')
 
 scheduler = BackgroundScheduler(timezone=timezone("Asia/Jerusalem"))
 scheduler.add_job(
     send_daily_report,
     trigger='cron',
-    hour=1,
-    minute=21
+    hour=17,
+    minute=34
 )
 scheduler.start()
 

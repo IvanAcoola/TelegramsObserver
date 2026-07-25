@@ -6,13 +6,14 @@ from telethon import TelegramClient
 
 from ai import analyzer
 import config
+from globals import logger
 
 dotenv.load_dotenv()
 
 
-async def get_last_24h_news(_client: TelegramClient, _channel):
+async def get_posts(_client: TelegramClient, _channel, _hours: int = 24):
     channel = await _client.get_entity(_channel)
-    border = datetime.now(timezone.utc) - timedelta(hours=24)
+    border = datetime.now(timezone.utc) - timedelta(hours=_hours)
     if getattr(channel, "username", None):
         base_link = f"https://t.me/{channel.username}"
     else:
@@ -36,21 +37,21 @@ async def generate_report():
     await client.connect()
     if not await client.is_user_authorized():
         await client.send_code_request(os.getenv("PHONE"))
-        code = input("Введите код из Telegram: ")
+        code = input("[ ? ] Insert your telegram code: ")
         try:
             await client.sign_in(os.getenv("PHONE"), code)
         except Exception:
-            password = input("Введите пароль двухэтапной аутентификации: ")
+            password = input("[ ? ] Insert your telegram password: ")
             await client.sign_in(password=password)
     collected_data = dict()
     for chat_type in config.telegrams_list.keys():
         buffer_data = list()
         for chat in config.telegrams_list[chat_type]:
-            _data = await get_last_24h_news(client, chat)
-            print(f'[ ] Parsed {len(_data)} messages from t.me/{chat}')
+            _data = await get_posts(client, chat)
+            logger.print_log(f'Parsed {len(_data)} messages from t.me/{chat}')
             buffer_data += _data
         collected_data.update({chat_type: buffer_data})
-    print('Started AI analysis...')
+    logger.print_log('Started AI report generation...')
     answer = analyzer.analyze_data(collected_data)
     client.disconnect()
     return answer.output_text
