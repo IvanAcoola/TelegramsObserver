@@ -73,7 +73,7 @@ def send_checker(message):
 
     new_user = User.create(user_id=message.from_user.id)
     new_user.save()
-    bot.reply_to(message, 'ברוכים הבאים! כל יום ב19:00 אתה תקבל תמונת מצב מודיעיני.')
+    bot.reply_to(message, 'ברוכים הבאים! כל יום ב19:30 אתה תקבל תמונת מצב מודיעיני.')
 
 
 logger.print_log('Starting polling')
@@ -82,8 +82,8 @@ scheduler = BackgroundScheduler(timezone=timezone("Asia/Jerusalem"))
 scheduler.add_job(
     send_daily_report,
     trigger='cron',
-    hour=17,
-    minute=34
+    hour=19,
+    minute=28
 )
 scheduler.start()
 

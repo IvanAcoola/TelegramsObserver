@@ -1,5 +1,5 @@
 telegrams_list = {
-    'global': ['rased_jenin_news', 'jeninnews2', 'paldf_net', 'jenencamb', 'News_AlEvent', 'jeninnews1', 'JeninMix'],
+    'global': ['rased_jenin_news', 'jeninnews2', 'paldf_net', 'jenencamb', 'News_AlEvent', 'jeninnews1', 'JeninMix', 'BethlehemCommunitych', 'Eizariya24palestine'],
     'hamas': ['yabadqassam', 'yabad_qassam', 'tofanalqasa', 'kotlaalquds', 'KutlaAAUP'],
     'university': ['talbaalqds', 'quo_mm', 'talabaalgdss1', 'alqudsopenun', 'sadqajarea', 'Alqudsmoltq', 'aqustudents2']
 }
