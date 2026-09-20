@@ -34,7 +34,7 @@ MAX_LENGTH = 4096
 
 def send_long_message(_bot, _chat_id, _text):
     for i in range(0, len(_text), MAX_LENGTH):
-        _bot.send_message(_chat_id, _text[i:i + MAX_LENGTH])
+        _bot.send_message(_chat_id, _text[i:i + MAX_LENGTH], parse_mode="MarkdownV2", disable_web_page_preview=True)
 
 
 def send_daily_report():
@@ -51,8 +51,19 @@ def send_daily_report():
 
 @bot.message_handler(commands=['start'])
 def start(message):
-    bot.send_message(message.chat.id, text="שלום! להתחלה העבודה תרשום /pass סיסמה".format(message.from_user))
+    bot.send_message(message.chat.id, text="*שלום\!* להתחלה העבודה תרשום\n"
+                                           ">/pass סיסמה ".format(message.from_user), parse_mode="MarkdownV2")
 
+# DEBUG
+# @bot.message_handler(commands=['test'])
+# def test(message):
+#     send_daily_report()
+#     # bot.send_message(
+#     #     message.chat.id,
+#     #     "> 234",
+#     #     parse_mode="MarkdownV2"
+#     # )
+# DEBUG /
 
 @bot.message_handler(commands=['pass'])
 def send_checker(message):
